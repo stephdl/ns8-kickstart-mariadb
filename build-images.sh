@@ -17,7 +17,7 @@ reponame="kickstart"
 # Node.js 25+ no longer ships Corepack, install it from npm
 # renovate: datasource=npm packageName=corepack
 corepack_version=0.36.0
-mariadb_image="docker.io/mariadb:10.11.19"
+mariadb_image="docker.io/mariadb:10.11.20"
 nginx_image="docker.io/nginx:1.31.10-alpine"
 
 # Print the version of an image, without a variant such as -alpine
