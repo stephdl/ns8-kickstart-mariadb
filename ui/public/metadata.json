@@ -1,5 +1,6 @@
 {
   "name": "kickstart",
+  "upstream_name": "Nginx and MariaDB versions set automatically",
   "description": {
     "en": "My kickstart module"
   },

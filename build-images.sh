@@ -17,6 +17,22 @@ reponame="kickstart"
 # Node.js 25+ no longer ships Corepack, install it from npm
 # renovate: datasource=npm packageName=corepack
 corepack_version=0.36.0
+mariadb_image="docker.io/mariadb:10.11.19"
+nginx_image="docker.io/nginx:1.31.10-alpine"
+
+# Print the version of an image, without a variant such as -alpine
+image_version() {
+    local tag="${1##*:}"
+    echo "${tag%%-*}"
+}
+
+# Write the upstream version in metadata.json for the About page, put the file back on exit
+metadata_backup=$(mktemp)
+cp ui/public/metadata.json "${metadata_backup}"
+trap 'cp "${metadata_backup}" ui/public/metadata.json; rm -f "${metadata_backup}"' EXIT
+jq --arg nginx "$(image_version "${nginx_image}")" --arg mariadb "$(image_version "${mariadb_image}")" \
+    '.upstream_name = "Nginx \($nginx), MariaDB \($mariadb)"' \
+    "${metadata_backup}" > ui/public/metadata.json
 
 # Create a new empty container image
 container=$(buildah from scratch)
@@ -44,7 +60,7 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.tcp-ports-demand=1" \
     --label="org.nethserver.rootfull=0" \
     --label="org.nethserver.min-core=3.20.1" \
-    --label="org.nethserver.images=docker.io/mariadb:10.11.19 docker.io/nginx:1.31.10-alpine" \
+    --label="org.nethserver.images=${mariadb_image} ${nginx_image}" \
     "${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"
